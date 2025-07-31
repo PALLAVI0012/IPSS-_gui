@@ -1,0 +1,35 @@
+.panel-suggestion-container {
+  padding: 1.5rem;
+  color: #1e293b; 
+  background-color: #f8fafc; 
+}
+
+.panel-card {
+  margin-bottom: 1.5rem;
+}
+
+mat-card-title {
+  font-weight: 600;
+  font-size: 1.1rem;
+  margin-bottom: 0.5rem;
+  color: #12192b; 
+}
+
+.panel-table {
+  width: 100%;
+  margin-top: 1rem;
+  border-top: 1px solid #e2e8f0; 
+}
+
+th.mat-header-cell {
+  background-color: #e2e8f0;
+  color: #1e293b;
+  font-weight: 500;
+}
+
+td.mat-cell {
+  color: #334155;
+}
+h2{
+  color: #1941a4;
+}

@@ -1,0 +1,95 @@
+<div class="container">
+  <h2>Panel Constitution Rules</h2>
+
+  <form [formGroup]="constitutionForm" (ngSubmit)="onSubmit()" class="constitution-form">
+    <mat-form-field appearance="outline">
+      <mat-label>Rule ID</mat-label>
+      <input matInput formControlName="id" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Rule Name</mat-label>
+      <input matInput formControlName="ruleName" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Description</mat-label>
+      <input matInput formControlName="description" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Applicable To</mat-label>
+      <input matInput formControlName="applicableTo" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Weight</mat-label>
+      <input matInput type="number" formControlName="weight" />
+    </mat-form-field>
+
+    <div class="actions">
+      <button mat-raised-button color="primary" type="submit">
+        {{ isEdit ? 'Update Rule' : 'Add Rule' }}
+      </button>
+      <button mat-button type="button" (click)="resetForm()">Reset</button>
+    </div>
+  </form>
+
+  <div class="filters">
+    <mat-form-field>
+      <mat-label>Search Rule Name</mat-label>
+      <input matInput [(ngModel)]="searchQuery" (input)="applyFilters()" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Applicable To</mat-label>
+      <input matInput [(ngModel)]="applicableToFilter" (input)="applyFilters()" />
+    </mat-form-field>
+  </div>
+
+  <table mat-table [dataSource]="filteredConstitutions" class="mat-elevation-z2">
+    <ng-container matColumnDef="select">
+      <th mat-header-cell *matHeaderCellDef>
+        <mat-checkbox disabled></mat-checkbox>
+      </th>
+      <td mat-cell *matCellDef="let c">
+        <mat-checkbox (change)="toggleSelect(c.id)" [checked]="selectedIds.has(c.id)"></mat-checkbox>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="ruleName">
+      <th mat-header-cell *matHeaderCellDef>Rule Name</th>
+      <td mat-cell *matCellDef="let c">{{ c.ruleName }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="description">
+      <th mat-header-cell *matHeaderCellDef>Description</th>
+      <td mat-cell *matCellDef="let c">{{ c.description }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="applicableTo">
+      <th mat-header-cell *matHeaderCellDef>Applicable To</th>
+      <td mat-cell *matCellDef="let c">{{ c.applicableTo }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="weight">
+      <th mat-header-cell *matHeaderCellDef>Weight</th>
+      <td mat-cell *matCellDef="let c">{{ c.weight }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef>Actions</th>
+      <td mat-cell *matCellDef="let c">
+        <button mat-icon-button color="primary" (click)="editConstitution(c)">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button mat-icon-button color="warn" (click)="deleteConstitution(c.id)">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="['select', 'ruleName', 'description', 'applicableTo', 'weight', 'actions']"></tr>
+    <tr mat-row *matRowDef="let row; columns: ['select', 'ruleName', 'description', 'applicableTo', 'weight', 'actions']"></tr>
+  </table>
+</div>

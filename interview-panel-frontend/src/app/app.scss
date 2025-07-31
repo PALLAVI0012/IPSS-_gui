@@ -1,0 +1,34 @@
+.app-container {
+  height: 100vh;
+}
+
+.app-sidenav {
+  width: 230px;
+  background-color: #f7f9fc;
+  padding: 1rem;
+}
+
+.logo {
+  font-size: 20px;
+  font-weight: bold;
+  color: #3f51b5;
+  margin-bottom: 1rem;
+}
+
+.app-toolbar {
+  background: #3f51b5;
+  color: #fff;
+  padding-left: 1rem;
+  font-size: 18px;
+}
+
+.app-content {
+  padding: 20px;
+  background-color: #f5f6fa;
+  min-height: calc(100vh - 64px); // toolbar height
+}
+
+a.mat-list-item.active {
+  background-color: #e0e7ff;
+  font-weight: bold;
+}
