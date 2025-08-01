@@ -1,20 +1,17 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
-import { MatTableModule } from '@angular/material/table';
-import { MatDialogModule } from '@angular/material/dialog';
-
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatCardModule } from '@angular/material/card';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatChipsModule } from '@angular/material/chips';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { CandidateService } from './candidates.service';
+import { Candidate } from './candidate.model';
+import { MatCheckboxChange } from '@angular/material/checkbox';
 
 @Component({
   selector: 'app-candidates',
@@ -23,98 +20,158 @@ import { MatChipsModule } from '@angular/material/chips';
   styleUrls: ['./candidates.scss'],
   imports: [
     CommonModule,
-    FormsModule,
     ReactiveFormsModule,
+    FormsModule,
     MatFormFieldModule,
     MatInputModule,
-    MatIconModule,
     MatButtonModule,
-    MatTableModule,
-    MatDialogModule,
-    MatChipsModule,      
-    MatSelectModule,
-    MatTooltipModule,
-    MatCheckboxModule,
     MatCardModule,
-    MatSnackBarModule
-  ]
+    MatCheckboxModule,
+    MatIconModule,
+    MatTableModule,
+    MatTooltipModule
+  ],
 })
+export class CandidatesComponent implements OnInit {
+  candidateForm!: FormGroup;
+  candidates: Candidate[] = [];
+  filteredCandidates: Candidate[] = [];
+  displayedColumns = ['select', 'id','name', 'email', 'phone', 'city', 'actions'];
+  searchText: string = '';
+  selectedIds = new Set<string>();
+  isAllSelected = false;
+  editingId: string | null = null;
 
-export class CandidatesComponent {
-  fb = inject(FormBuilder);
-  http = inject(HttpClient);
-  snackBar = inject(MatSnackBar);
-
-  candidateForm: FormGroup = this.fb.group({
-    id: [''],
-    name: ['', Validators.required],
-    departmentApplied: ['', Validators.required],
-    city: ['', Validators.required],
-    age: ['', [Validators.required, Validators.min(18)]],
-    highestEducationQualification: ['', Validators.required],
-    currentProfession: ['', Validators.required],
-    jobLevelApplied: ['', Validators.required],
-    technicalTestScore: ['', Validators.required],
-    skills: [[], Validators.required],
-    yearsOfWorkExperience: ['', Validators.required],
-    attemptsGiven: ['', Validators.required],
-    email: ['', [Validators.required, Validators.email]],
-    phone: ['', [Validators.required, Validators.pattern(/^[0-9]{10}$/)]],
-    workEducationAndSkillDescription: ['', Validators.required]
-  });
-
-  allSkills: string[] = ['Java', 'Python', 'Angular', 'NodeJS', 'React', 'SQL', 'C++', 'Go'];
-
-  candidates: any[] = [];
-  displayedColumns: string[] = ['id', 'name', 'email', 'phone', 'skills', 'departmentApplied', 'city', 'actions'];
-  isEdit = false;
+  constructor(private fb: FormBuilder, private candidateService: CandidateService) {}
 
   ngOnInit() {
-    this.getCandidates();
+    this.initForm();
+    this.loadCandidates();
   }
 
-  getCandidates() {
-    this.http.get<any[]>('http://localhost:8000/candidates').subscribe(data => {
-      this.candidates = data;
+  initForm() {
+    this.candidateForm = this.fb.group({
+      name: ['', Validators.required],
+      email: ['', [Validators.required, Validators.email]],
+      phone: ['', Validators.required],
+      city: ['', Validators.required],
+      age: [null, [Validators.required, Validators.min(18)]],
+      departmentApplied: ['', Validators.required],
+      highestEducationQualification: ['', Validators.required],
+      currentProfession: ['', Validators.required],
+      jobLevelApplied: ['', Validators.required],
+      technicalTestScore: [null, [Validators.required, Validators.min(0), Validators.max(100)]],
+      skills: [''],
+      yearsOfWorkExperience: [null, Validators.required],
+      attemptsGiven: [null, Validators.required],
+      workEducationAndSkillDescription: [''],
     });
   }
 
-  submitForm() {
+  loadCandidates() {
+    this.candidateService.getAll().subscribe((data) => {
+      this.candidates = data;
+      this.filteredCandidates = data;
+      this.selectedIds.clear();
+      this.isAllSelected = false;
+    });
+  }
+
+  applyFilter() {
+    const filter = this.searchText.trim().toLowerCase();
+    this.filteredCandidates = this.candidates.filter(
+      (c) =>
+        c.name.toLowerCase().includes(filter) ||
+        c.email.toLowerCase().includes(filter) ||
+        c.phone.toLowerCase().includes(filter)
+    );
+    this.updateSelectAllState();
+  }
+
+  toggleSelect(id: string) {
+    if (this.selectedIds.has(id)) {
+      this.selectedIds.delete(id);
+    } else {
+      this.selectedIds.add(id);
+    }
+    this.updateSelectAllState();
+  }
+
+  toggleSelectAll(event: MatCheckboxChange) {
+    const checked = event.checked;
+    this.selectedIds.clear();
+    if (checked) {
+      this.filteredCandidates.forEach((c) => this.selectedIds.add(c.id!));
+    }
+    this.isAllSelected = checked;
+  }
+
+  updateSelectAllState() {
+    this.isAllSelected =
+      this.filteredCandidates.length > 0 &&
+      this.filteredCandidates.every((c) => this.selectedIds.has(c.id!));
+  }
+
+  onSubmit() {
     if (this.candidateForm.invalid) return;
 
-    const payload = { ...this.candidateForm.value };
+    const formValue = {
+      ...this.candidateForm.value,
+      skills: this.candidateForm.value.skills
+        ? this.candidateForm.value.skills.split(',').map((s: string) => s.trim())
+        : [],
+    };
 
-    if (this.isEdit) {
-      this.http.put(`http://localhost:8000/candidates/${payload.id}`, payload).subscribe(() => {
-        this.snackBar.open('Candidate updated', 'Close', { duration: 2000 });
-        this.getCandidates();
-        this.resetForm();
+    if (this.editingId) {
+      this.candidateService.update(this.editingId, formValue).subscribe((updated) => {
+        const idx = this.candidates.findIndex((c) => c.id === this.editingId);
+        if (idx !== -1) this.candidates[idx] = updated;
+        this.cancelEdit();
+        this.loadCandidates(); 
       });
     } else {
-      this.http.post('http://localhost:8000/candidates', payload).subscribe(() => {
-        this.snackBar.open('Candidate added', 'Close', { duration: 2000 });
-        this.getCandidates();
-        this.resetForm();
+      this.candidateService.create(formValue).subscribe((created) => {
+        this.candidates.push(created);
+        this.applyFilter();
+        this.candidateForm.reset();
+        this.editingId = null;
       });
     }
   }
 
-  editCandidate(candidate: any) {
-    this.isEdit = true;
-    this.candidateForm.patchValue(candidate);
+  edit(candidate: Candidate) {
+    this.editingId = candidate.id!;
+    const skillsStr = candidate.skills ? candidate.skills.join(', ') : '';
+    this.candidateForm.patchValue({ ...candidate, skills: skillsStr });
   }
 
-  deleteCandidate(id: string) {
-    if (confirm('Are you sure you want to delete this candidate?')) {
-      this.http.delete(`http://localhost:8000/candidates/${id}`).subscribe(() => {
-        this.snackBar.open('Candidate deleted', 'Close', { duration: 2000 });
-        this.getCandidates();
-      });
-    }
-  }
-
-  resetForm() {
+  cancelEdit() {
+    this.editingId = null;
     this.candidateForm.reset();
-    this.isEdit = false;
+  }
+
+  delete(id: string) {
+    this.candidateService.delete(id).subscribe(() => {
+      this.candidates = this.candidates.filter((c) => c.id !== id);
+      this.applyFilter();
+      this.selectedIds.delete(id);
+      this.updateSelectAllState();
+      if (this.editingId === id) {
+        this.cancelEdit();
+      }
+    });
+  }
+
+  deleteSelected() {
+    const idsToDelete = Array.from(this.selectedIds);
+    this.candidateService.deleteMultiple(idsToDelete).subscribe(() => {
+      this.candidates = this.candidates.filter((c) => !this.selectedIds.has(c.id!));
+      this.applyFilter();
+      this.selectedIds.clear();
+      this.isAllSelected = false;
+      if (this.editingId && !this.candidates.find((c) => c.id === this.editingId)) {
+        this.cancelEdit();
+      }
+    });
   }
 }

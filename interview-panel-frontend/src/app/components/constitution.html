@@ -48,6 +48,8 @@
   </div>
 
   <table mat-table [dataSource]="filteredConstitutions" class="mat-elevation-z2">
+    
+    
     <ng-container matColumnDef="select">
       <th mat-header-cell *matHeaderCellDef>
         <mat-checkbox disabled></mat-checkbox>
@@ -57,26 +59,37 @@
       </td>
     </ng-container>
 
+    
+    <ng-container matColumnDef="id">
+      <th mat-header-cell *matHeaderCellDef>Rule ID</th>
+      <td mat-cell *matCellDef="let c">{{ c.id }}</td>
+    </ng-container>
+
+    
     <ng-container matColumnDef="ruleName">
       <th mat-header-cell *matHeaderCellDef>Rule Name</th>
       <td mat-cell *matCellDef="let c">{{ c.ruleName }}</td>
     </ng-container>
 
+    
     <ng-container matColumnDef="description">
       <th mat-header-cell *matHeaderCellDef>Description</th>
       <td mat-cell *matCellDef="let c">{{ c.description }}</td>
     </ng-container>
 
+    
     <ng-container matColumnDef="applicableTo">
       <th mat-header-cell *matHeaderCellDef>Applicable To</th>
       <td mat-cell *matCellDef="let c">{{ c.applicableTo }}</td>
     </ng-container>
 
+    
     <ng-container matColumnDef="weight">
       <th mat-header-cell *matHeaderCellDef>Weight</th>
       <td mat-cell *matCellDef="let c">{{ c.weight }}</td>
     </ng-container>
 
+    
     <ng-container matColumnDef="actions">
       <th mat-header-cell *matHeaderCellDef>Actions</th>
       <td mat-cell *matCellDef="let c">
@@ -89,7 +102,7 @@
       </td>
     </ng-container>
 
-    <tr mat-header-row *matHeaderRowDef="['select', 'ruleName', 'description', 'applicableTo', 'weight', 'actions']"></tr>
-    <tr mat-row *matRowDef="let row; columns: ['select', 'ruleName', 'description', 'applicableTo', 'weight', 'actions']"></tr>
+    <tr mat-header-row *matHeaderRowDef="['select', 'id', 'ruleName', 'description', 'applicableTo', 'weight', 'actions']"></tr>
+    <tr mat-row *matRowDef="let row; columns: ['select', 'id', 'ruleName', 'description', 'applicableTo', 'weight', 'actions']"></tr>
   </table>
 </div>

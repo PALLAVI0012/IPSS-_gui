@@ -1,101 +1,82 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatTableModule } from '@angular/material/table';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
-import { MatTableModule } from '@angular/material/table';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatIconModule } from '@angular/material/icon';
-import { FormsModule } from '@angular/forms'; // ✅ Add this import
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatCardModule } from '@angular/material/card';
+import { ConfigurationService } from './configuration.service';
+import { Configuration } from './configuration.model';
 
 @Component({
   selector: 'app-configuration',
-  standalone: true,
   templateUrl: './configuration.html',
-  styleUrl: './configuration.scss',
+  standalone: true,
   imports: [
     CommonModule,
     ReactiveFormsModule,
-    FormsModule, // ✅ Add this to enable ngModel
-    MatFormFieldModule,
-    MatInputModule,
-    MatButtonModule,
+    FormsModule,
     MatTableModule,
-    MatCheckboxModule,
-    MatIconModule
+    MatInputModule,
+    MatIconModule, 
+    MatButtonModule,
+    MatCardModule,
+    MatFormFieldModule
   ]
 })
-export class ConfigurationComponent implements OnInit {
-  configForm!: FormGroup;
-  isEdit = false;
-  searchQuery = '';
-  moduleFilter = '';
-  selectedIds = new Set<string>();
+export class ConfigurationComponent {
+  form: FormGroup;
+  configurations: Configuration[] = [];
+  displayedColumns: string[] = ['id', 'setting_name', 'value', 'description', 'module', 'actions'];
+  editId: string | null = null;
 
-  configurations: any[] = [];
-  filteredConfigurations: any[] = [];
-
-  constructor(private fb: FormBuilder) {}
-
-  ngOnInit(): void {
-    this.configForm = this.fb.group({
-      id: [''],
-      settingName: [''],
-      value: [''],
-      description: [''],
-      module: ['']
+  constructor(private fb: FormBuilder, private configService: ConfigurationService) {
+    this.form = this.fb.group({
+      id: ['', Validators.required],
+      setting_name: ['', Validators.required],
+      value: ['', Validators.required],
+      description: ['', Validators.required],
+      module: ['', Validators.required]
     });
+
     this.loadConfigurations();
   }
 
   loadConfigurations() {
-    // Placeholder for loading logic or ML API
-    this.filteredConfigurations = [...this.configurations];
-  }
-
-  applyFilters() {
-    this.filteredConfigurations = this.configurations.filter(config =>
-      config.settingName.toLowerCase().includes(this.searchQuery.toLowerCase()) &&
-      config.module.toLowerCase().includes(this.moduleFilter.toLowerCase())
-    );
+    this.configService.getAll().subscribe(data => this.configurations = data);
   }
 
   onSubmit() {
-    const config = this.configForm.value;
-    if (this.isEdit) {
-      const index = this.configurations.findIndex(c => c.id === config.id);
-      if (index !== -1) {
-        this.configurations[index] = config;
-      }
+    if (this.form.invalid) return;
+
+    const config = this.form.value;
+
+    if (this.editId) {
+      this.configService.updateConfiguration(this.editId, config).subscribe(() => {
+        this.loadConfigurations();
+        this.cancelEdit();
+      });
     } else {
-      this.configurations.push(config);
+      this.configService.addConfiguration(config).subscribe(() => {
+        this.loadConfigurations();
+        this.form.reset();
+      });
     }
-    this.resetForm();
-    this.applyFilters();
   }
 
-  editConfiguration(config: any) {
-    this.configForm.setValue({ ...config });
-    this.isEdit = true;
+  editConfiguration(config: Configuration) {
+    this.form.patchValue(config);
+    this.editId = config.id;
+  }
+
+  cancelEdit() {
+    this.form.reset();
+    this.editId = null;
   }
 
   deleteConfiguration(id: string) {
-    this.configurations = this.configurations.filter(c => c.id !== id);
-    this.selectedIds.delete(id);
-    this.applyFilters();
-  }
-
-  toggleSelect(id: string) {
-    if (this.selectedIds.has(id)) {
-      this.selectedIds.delete(id);
-    } else {
-      this.selectedIds.add(id);
-    }
-  }
-
-  resetForm() {
-    this.configForm.reset();
-    this.isEdit = false;
+    this.configService.deleteConfiguration(id).subscribe(() => this.loadConfigurations());
   }
 }

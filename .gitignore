@@ -1,5 +1,0 @@
-interview-panel-frontend/node_modules/
-interview-panel-frontend/dist/
-interview-panel-backend/venv/
-interview-panel-backend/*.db
-interview-panel-backend/.env

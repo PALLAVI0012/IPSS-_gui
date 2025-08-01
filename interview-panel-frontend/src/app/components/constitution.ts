@@ -49,8 +49,14 @@ export class ConstitutionComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.constitutions = this.service.getConstitutions();
-    this.filteredConstitutions = [...this.constitutions];
+    this.loadConstitutions();
+  }
+
+  loadConstitutions(): void {
+    this.service.getConstitutions().subscribe(data => {
+      this.constitutions = data;
+      this.applyFilters();
+    });
   }
 
   applyFilters(): void {
@@ -68,14 +74,16 @@ export class ConstitutionComponent implements OnInit {
     const constitution = this.constitutionForm.value as Constitution;
 
     if (this.isEdit && this.editingId) {
-      this.service.updateConstitution({ ...constitution, id: this.editingId });
+      this.service.updateConstitution({ ...constitution, id: this.editingId }).subscribe(() => {
+        this.loadConstitutions();
+        this.resetForm();
+      });
     } else {
-      this.service.addConstitution(constitution);
+      this.service.addConstitution(constitution).subscribe(() => {
+        this.loadConstitutions();
+        this.resetForm();
+      });
     }
-
-    this.constitutions = this.service.getConstitutions();
-    this.applyFilters();
-    this.resetForm();
   }
 
   editConstitution(c: Constitution): void {
@@ -85,9 +93,9 @@ export class ConstitutionComponent implements OnInit {
   }
 
   deleteConstitution(id: string): void {
-    this.service.deleteConstitution(id);
-    this.constitutions = this.service.getConstitutions();
-    this.applyFilters();
+    this.service.deleteConstitution(id).subscribe(() => {
+      this.loadConstitutions();
+    });
   }
 
   resetForm(): void {
@@ -96,5 +104,5 @@ export class ConstitutionComponent implements OnInit {
     this.editingId = null;
   }
 
-  // Placeholder: Integrate ML logic for rule weighting or applicability scoring
+  //  ML integration 
 }

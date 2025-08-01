@@ -1,27 +1,31 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Candidate } from './candidate.model';
 import { Observable } from 'rxjs';
+import { Candidate } from './candidate.model';
 
 @Injectable({ providedIn: 'root' })
-export class CandidatesService {
-  private baseUrl = 'http://localhost:8000/candidates'; 
+export class CandidateService {
+  private baseUrl = 'http://localhost:8000/api/candidates';
 
   constructor(private http: HttpClient) {}
 
-  getCandidates(): Observable<Candidate[]> {
+  getAll(): Observable<Candidate[]> {
     return this.http.get<Candidate[]>(this.baseUrl);
   }
 
-  addCandidate(candidate: Candidate): Observable<Candidate> {
+  create(candidate: Candidate): Observable<Candidate> {
     return this.http.post<Candidate>(this.baseUrl, candidate);
   }
 
-  updateCandidate(id: string, candidate: Candidate): Observable<Candidate> {
+  update(id: string, candidate: Candidate): Observable<Candidate> {
     return this.http.put<Candidate>(`${this.baseUrl}/${id}`, candidate);
   }
 
-  deleteCandidate(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  delete(id: string): Observable<any> {
+    return this.http.delete(`${this.baseUrl}/${id}`);
+  }
+
+  deleteMultiple(ids: string[]): Observable<any> {
+    return this.http.post(`${this.baseUrl}/bulk-delete`, { ids });
   }
 }

@@ -1,5 +1,5 @@
 export interface Candidate {
-  id: string;
+  id?: string;
   name: string;
   departmentApplied: string;
   city: string;
@@ -7,8 +7,8 @@ export interface Candidate {
   highestEducationQualification: string;
   currentProfession: string;
   jobLevelApplied: string;
-  technicalTestScore: string;
-  skills: string;
+  technicalTestScore: number;
+  skills: string[];
   yearsOfWorkExperience: number;
   attemptsGiven: number;
   email: string;

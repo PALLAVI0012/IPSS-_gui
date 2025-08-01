@@ -1,26 +1,31 @@
 import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { Configuration } from './configuration.model';
+import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class ConfigurationService {
-  private configurations: Configuration[] = [];
+  private apiUrl = 'http://localhost:8000/api/configurations';
 
-  getConfigurations(): Configuration[] {
-    return [...this.configurations];
+  constructor(private http: HttpClient) {}
+
+  getAll(): Observable<Configuration[]> {
+    return this.http.get<Configuration[]>(this.apiUrl);
   }
 
-  addConfiguration(config: Configuration): void {
-    this.configurations.push(config);
+  getById(id: string): Observable<Configuration> {
+    return this.http.get<Configuration>(`${this.apiUrl}/${id}`);
   }
 
-  updateConfiguration(updated: Configuration): void {
-    const index = this.configurations.findIndex(c => c.id === updated.id);
-    if (index !== -1) {
-      this.configurations[index] = updated;
-    }
+  addConfiguration(config: Configuration): Observable<Configuration> {
+    return this.http.post<Configuration>(this.apiUrl, config);
   }
 
-  deleteConfiguration(id: string): void {
-    this.configurations = this.configurations.filter(c => c.id !== id);
+  updateConfiguration(id: string, config: Partial<Configuration>): Observable<Configuration> {
+    return this.http.put<Configuration>(`${this.apiUrl}/${id}`, config);
+  }
+
+  deleteConfiguration(id: string): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/${id}`);
   }
 }
